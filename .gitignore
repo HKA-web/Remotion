@@ -9,13 +9,29 @@ build/
 
 # Rendered video outputs & temporary render files (exceeds GitHub 100MB limit)
 outputs/
+out/
+projects/*/out/
 _chunks/
 stills/
+check_*.png
 *.mp4
 *.part.mp4
 *.mov
 *.mkv
 *.webm
+
+# Keep only the 2 base video compositions on GitHub; ignore all future videos
+src/videos/*
+!src/videos/kafe-restful/
+!src/videos/webhook-vs-websocket/
+
+# Keep core scripts + webhook-vs-websocket audio script; ignore future per-video scripts
+scripts/*
+!scripts/qa.py
+!scripts/render.mjs
+!scripts/stills.mjs
+!scripts/stt.py
+!scripts/gen-webhook-audio.mjs
 
 # Generated audio mixes & stems (rebuilt by film_audio.py)
 projects/*/audio/out/

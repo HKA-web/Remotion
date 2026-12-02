@@ -3,17 +3,12 @@ import React from "react";
 import { Composition } from "remotion";
 import { FilmShort as KafeRestfulFilm, FILM_FRAMES, FILM_W, FILM_H } from "./videos/kafe-restful/Film";
 import {
-  FilmShort as PelayanRestApiFilm,
-  FILM_FRAMES as PELAYAN_FRAMES,
-  FILM_W as PELAYAN_W,
-  FILM_H as PELAYAN_H,
-} from "./videos/pelayan-rest-api/Film";
-import {
-  FilmShort as PasporDigitalJwtFilm,
-  FILM_FRAMES as JWT_FRAMES,
-  FILM_W as JWT_W,
-  FILM_H as JWT_H,
-} from "./videos/paspor-digital-jwt/Film";
+  WebhookVsWebsocketFilm,
+  FILM_FRAMES as WH_FRAMES,
+  FILM_W as WH_W,
+  FILM_H as WH_H,
+  FILM_FPS as WH_FPS,
+} from "./videos/webhook-vs-websocket/Film";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -26,20 +21,12 @@ export const RemotionRoot: React.FC = () => (
       height={FILM_H}
     />
     <Composition
-      id="PelayanRestApi"
-      component={PelayanRestApiFilm}
-      durationInFrames={PELAYAN_FRAMES}
-      fps={30}
-      width={PELAYAN_W}
-      height={PELAYAN_H}
-    />
-    <Composition
-      id="PasporDigitalJwt"
-      component={PasporDigitalJwtFilm}
-      durationInFrames={JWT_FRAMES}
-      fps={30}
-      width={JWT_W}
-      height={JWT_H}
+      id="WebhookVsWebSocket"
+      component={WebhookVsWebsocketFilm}
+      durationInFrames={WH_FRAMES}
+      fps={WH_FPS}
+      width={WH_W}
+      height={WH_H}
     />
   </>
 );
