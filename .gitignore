@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Remotion / TypeScript build & cache
+.remotion/
+dist/
+build/
+*.tsbuildinfo
+
+# Rendered video outputs & temporary render files (exceeds GitHub 100MB limit)
+outputs/
+_chunks/
+stills/
+*.mp4
+*.part.mp4
+*.mov
+*.mkv
+*.webm
+
+# Generated audio mixes & stems (rebuilt by film_audio.py)
+projects/*/audio/out/
+audio/out/
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
