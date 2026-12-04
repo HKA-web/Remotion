@@ -9,6 +9,34 @@ import {
   FILM_H as WH_H,
   FILM_FPS as WH_FPS,
 } from "./videos/webhook-vs-websocket/Film";
+import {
+  MengapaRustFilm,
+  FILM_FRAMES as RUST_FRAMES,
+  FILM_W as RUST_W,
+  FILM_H as RUST_H,
+  FILM_FPS as RUST_FPS,
+} from "./videos/mengapa-rust/Film";
+import {
+  RestVsSoapFilm,
+  FILM_FRAMES as REST_SOAP_FRAMES,
+  FILM_W as REST_SOAP_W,
+  FILM_H as REST_SOAP_H,
+  FILM_FPS as REST_SOAP_FPS,
+} from "./videos/rest-vs-soap/Film";
+import {
+  RestfulApiFilm,
+  FILM_FRAMES as RESTFUL_API_FRAMES,
+  FILM_W as RESTFUL_API_W,
+  FILM_H as RESTFUL_API_H,
+  FILM_FPS as RESTFUL_API_FPS,
+} from "./videos/restful-api/Film";
+import {
+  LaravelRustFilm,
+  FILM_FRAMES as LARAVEL_RUST_FRAMES,
+  FILM_W as LARAVEL_RUST_W,
+  FILM_H as LARAVEL_RUST_H,
+  FILM_FPS as LARAVEL_RUST_FPS,
+} from "./videos/laravel-rust/Film";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -27,6 +55,38 @@ export const RemotionRoot: React.FC = () => (
       fps={WH_FPS}
       width={WH_W}
       height={WH_H}
+    />
+    <Composition
+      id="MengapaRust"
+      component={MengapaRustFilm}
+      durationInFrames={RUST_FRAMES}
+      fps={RUST_FPS}
+      width={RUST_W}
+      height={RUST_H}
+    />
+    <Composition
+      id="RestVsSoap"
+      component={RestVsSoapFilm}
+      durationInFrames={REST_SOAP_FRAMES}
+      fps={REST_SOAP_FPS}
+      width={REST_SOAP_W}
+      height={REST_SOAP_H}
+    />
+    <Composition
+      id="RestfulApi"
+      component={RestfulApiFilm}
+      durationInFrames={RESTFUL_API_FRAMES}
+      fps={RESTFUL_API_FPS}
+      width={RESTFUL_API_W}
+      height={RESTFUL_API_H}
+    />
+    <Composition
+      id="LaravelRust"
+      component={LaravelRustFilm}
+      durationInFrames={LARAVEL_RUST_FRAMES}
+      fps={LARAVEL_RUST_FPS}
+      width={LARAVEL_RUST_W}
+      height={LARAVEL_RUST_H}
     />
   </>
 );

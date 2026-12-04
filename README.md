@@ -1,8 +1,9 @@
 # Remotion Video Studio (`remotion-video`)
 
-Workspace **Remotion Studio** dengan 2 skill terpisah:
+Workspace **Remotion Studio** dengan 3 skill terpisah:
 1. **`3d-stickman`** — video cerita kartun 3D (*2D stickman berkepala kacang di dunia 3D berwarna*) dengan Three.js + Python audio/STT.
 2. **`remotion-motion-graphics`** — video motion graphics 2D/UI (logo animasi, promo app/produk, kinetic typography, Reel/Short/TikTok, caption footage).
+3. **`documentary`** — studio video dokumenter YouTube 16:9 (2–20 menit) bergaya meja arsip kontinu, peta sejarah, dan kamera meluncur halus.
 
 ---
 
@@ -25,29 +26,46 @@ pip install numpy scipy faster-whisper
 
 ## 2. Pasang Skills
 
-Semua skill ditaruh di folder global `%USERPROFILE%\.gemini\config\skills\`:
-
-### A. Pasang `3d-stickman`
-```powershell
-Copy-Item -Recurse -Force .\3d-stickman "$env:USERPROFILE\.gemini\config\skills\3d-stickman"
+```
+skills/
+├── 3d-stickman/                 # video cerita kartun 3D stickman
+├── documentary/                 # studio dokumenter YouTube 16:9 (dossier + peta sejarah)
+├── remotion-motion-graphics/    # skill desain & alur kerja motion graphics (sudah dikustomisasi)
+└── remotion-best-practices/     # referensi teknis resmi Remotion v4.0.548
 ```
 
-### B. Pasang `remotion-motion-graphics` + `remotion-best-practices`
-  ```powershell
-  git clone --depth 1 https://github.com/haidrrrry/claude-remotion-skill.git "$env:TEMP\claude-remotion-skill"
-  git clone --depth 1 https://github.com/remotion-dev/skills.git "$env:TEMP\remotion-dev-skills"
+Pasang semuanya sekaligus dari root repo:
+```powershell
+$dest = "$env:USERPROFILE\.gemini\config\skills"
+Get-ChildItem .\skills -Directory | ForEach-Object {
+  $to = Join-Path $dest $_.Name
+  if (Test-Path $to) { Remove-Item -Recurse -Force $to }
+  robocopy $_.FullName $to /E /XD node_modules 99-exports maps .git /XF SETUP-OK ENV-REPORT.md | Out-Null
+}
+```
 
-  Copy-Item -Recurse -Force "$env:TEMP\claude-remotion-skill\remotion-motion-graphics" "$env:USERPROFILE\.gemini\config\skills\remotion-motion-graphics"
-  Copy-Item -Recurse -Force "$env:TEMP\remotion-dev-skills\skills\remotion-best-practices" "$env:USERPROFILE\.gemini\config\skills\remotion-best-practices"
-  ```
+*(Jika agent/IDE Anda memakai folder skill lain — misalnya Pi di `~/.pi/agent/skills/` — ganti nilai `$dest` sesuai lokasinya.)*
 
 *(Setelah terpasang, buka sesi baru AI CLI/agent di folder `project`.)*
 
 ---
 
-## 3. Cara Pakai (Langsung via Prompt)
-Panggil Skill **wajib dipanggil secara eksplisit** di awal prompt. misalkan `/remotion-motion-graphics` atau `/3d-stickman` kemudian `Enter`.
+## 3. Struktur Folder Workspace
 
-**Alur kerja yang dijalankan AI saat `remotion-motion-graphics` dipanggil:**
-1. Memilih `rasio` (`9:16` atau `16:9`) → memilih `durasi` (`< 30 detik` atau `30–60 detik+`) → cek apakah sudah punya konsep/aset (jika belum, AI memberi **10 pilihan judul/konsep** untuk dipilih).
-2. Setelah judul dipilih, AI menyusun naskah `SCRIPT.md`, lalu **menunggu persetujuan naskah dan upload file Voice Over** sebelum men-generate video.
+Workspace dipisahkan menjadi 3 zona agar core skill tetap bersih dan hasil video terkumpul di satu tempat:
+
+```text
+remotion-video/
+├── skills/         # Core skill & engine reusable (git-tracked)
+├── projects/       # File kerja, bahan VO/foto, & kode per-video (<slug>/, git-ignored)
+└── outputs/        # Seluruh hasil render final terpusat (<slug>/video.mp4, git-ignored)
+```
+
+---
+
+## 4. Cara Pakai (Langsung via Prompt)
+Panggil Skill **wajib dipanggil secara eksplisit** di awal prompt. misalkan `/remotion-motion-graphics`, `/3d-stickman`, atau `/documentary` kemudian `Enter`.
+
+**Alur kerja ringkas:**
+- **`/remotion-motion-graphics` & `/3d-stickman`:** Memilih `rasio` (`9:16` atau `16:9`) → memilih `durasi` → cek konsep/aset (atau diberi **10 pilihan judul**) → menyusun `SCRIPT.md`, lalu menunggu persetujuan naskah & upload file Voice-Over sebelum merender ke `outputs/<slug>/video.mp4`.
+- **`/documentary`:** Alur 8 tahap bertahap (*Topics → Research → Length & Language → Script → Shot & Asset List → Collect Material → Build → Revisions*) dengan file kerja di `projects/<slug>/` dan hasil final di `outputs/<slug>/video.mp4` (`1920×1080`, `30 fps`).
