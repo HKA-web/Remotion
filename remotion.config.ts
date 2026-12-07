@@ -1,5 +1,32 @@
 import { Config } from "@remotion/cli/config";
-Config.setVideoImageFormat("jpeg");
-Config.setJpegQuality(95);
+
+Config.setVideoImageFormat("png");
+Config.setPixelFormat("yuv420p");
+Config.setColorSpace("bt709");
+Config.setX264Preset("slow");
+Config.setVideoBitrate("16M");
+Config.setEncodingMaxRate("24M");
+Config.setEncodingBufferSize("32M");
 Config.setOverwriteOutput(true);
 Config.setChromiumOpenGlRenderer("angle");
+
+Config.overrideFfmpegCommand(({ type, args }) => {
+  if (type === "pre-stitcher") {
+    return [
+      ...args,
+      "-g",
+      "60",
+      "-keyint_min",
+      "60",
+      "-sc_threshold",
+      "0",
+      "-tune",
+      "animation",
+      "-profile:v",
+      "high",
+      "-level",
+      "4.2",
+    ];
+  }
+  return args;
+});

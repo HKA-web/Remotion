@@ -51,6 +51,13 @@ import {
   FILM_H as PESUGIHAN_H,
   FILM_FPS as PESUGIHAN_FPS,
 } from "./videos/pesugihan-juragan-darmo/Film";
+import {
+  ExpectationLyricCodeFilm,
+  FILM_FRAMES as EXP_FRAMES,
+  FILM_W as EXP_W,
+  FILM_H as EXP_H,
+  FILM_FPS as EXP_FPS,
+} from "./videos/expectation-lyric-code/Film";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -117,6 +124,14 @@ export const RemotionRoot: React.FC = () => (
       fps={PESUGIHAN_FPS}
       width={PESUGIHAN_W}
       height={PESUGIHAN_H}
+    />
+    <Composition
+      id="ExpectationLyricCode"
+      component={ExpectationLyricCodeFilm}
+      durationInFrames={EXP_FRAMES}
+      fps={EXP_FPS}
+      width={EXP_W}
+      height={EXP_H}
     />
   </>
 );

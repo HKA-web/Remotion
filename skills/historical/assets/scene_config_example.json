@@ -1,0 +1,72 @@
+{
+  "video_settings": {
+    "width": 720,
+    "height": 1280,
+    "overscan_width": 900,
+    "overscan_height": 1600,
+    "fps": 30,
+    "subtitle_y_ratio": 0.82
+  },
+  "example_scenes": [
+    {
+      "id": "scene_01_hook",
+      "mode": "Mode A (3D Relief Map)",
+      "layer0_plate": "plates/map_region_day.png",
+      "start_sec": 0.0,
+      "end_sec": 6.8,
+      "camera_start": {
+        "zoom": 1.02,
+        "pan_x": 0.0,
+        "pan_y": 0.02,
+        "tilt_deg": 0.0
+      },
+      "camera_end": {
+        "zoom": 1.24,
+        "pan_x": 0.0,
+        "pan_y": -0.03,
+        "tilt_deg": 1.2
+      },
+      "sprites": [
+        {
+          "id": "leader_01",
+          "path": "sprites/leader_01_rgba.png",
+          "pos_norm": [0.5, 0.48],
+          "pop_sec": 0.45,
+          "stick_arms": "raised_outward"
+        }
+      ],
+      "overhead_message": {
+        "text": "BEFORE AGE 33!",
+        "trigger_sec": 3.8,
+        "style": "badge"
+      },
+      "foley_cues": [
+        {
+          "time": 0.08,
+          "type": "camera_whoosh",
+          "gain": 0.24
+        },
+        {
+          "time": 0.45,
+          "type": "pawn_bounce",
+          "gain": 0.26
+        },
+        {
+          "time": 2.05,
+          "type": "sword_unsheathe",
+          "gain": 0.22
+        },
+        {
+          "time": 3.8,
+          "type": "cork_pop",
+          "gain": 0.25
+        },
+        {
+          "time": 6.22,
+          "type": "tape_rewind",
+          "gain": 0.24
+        }
+      ]
+    }
+  ]
+}
