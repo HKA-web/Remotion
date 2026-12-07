@@ -33,10 +33,13 @@ def main() -> None:
         cwd=engine_dir,
         capture_output=True,
         text=True,
+        encoding='utf-8',
+        errors='replace',
         check=True,
     )
     total = None
-    for line in res.stdout.splitlines():
+    out_text = (res.stdout or '') + chr(10) + (res.stderr or '')
+    for line in out_text.splitlines():
         parts = line.split()
         if parts and parts[0] == comp:
             for tok in parts[1:]:
@@ -82,6 +85,8 @@ def main() -> None:
                 ],
                 cwd=engine_dir,
                 check=True,
+                encoding='utf-8',
+                errors='replace',
             )
         norm_part = part.replace("\\", "/")
         entries.append(f"file '{norm_part}'")

@@ -55,3 +55,15 @@ CAMS[5] = [
 - `id` shot tetap urut 1..N (cast/world memakai `SHOTS[id - 1]`).
 - Satu set dunia dipakai banyak shot; pindah set lewat `crowd`/flag shot, bukan dunia baru.
 - Render per potongan 1 menit (`scripts/render.mjs`) — aman dari crash dan bisa dilanjutkan.
+
+## Mode Seri Short (Multi-Part Cliffhanger)
+Untuk cerita panjang (misalnya 5–10 menit) yang ingin dirilis sebagai beberapa video Short bersambung:
+- **Durasi ideal per Part:** 60–75 detik (~1.800–2.250 frame pada 30 fps, ~160–220 kata). Cukup untuk satu mini-arc tanpa terasa terlalu lama di Shorts/Reels/TikTok.
+- **Struktur tiap Part:**
+  1. **Penyambung cepat (0–3 detik):** langsung masuk aksi atau lanjutan kalimat dari Part sebelumnya (hindari intro berulang yang membosankan).
+  2. **Eskalasi (45–60 detik):** kembangkan satu konflik/fakta utama pada Part tersebut.
+  3. **Cliffhanger (3–5 detik terakhir):** tutup tepat pada momen puncak, pertanyaan menggantung, atau *twist* sebelum resolusi agar penonton lanjut ke Part berikutnya.
+- **Aturan titik potong (`episodes.ts` / `out/episodes.json`):**
+  - Pilih batas `end` dan `start` Part berikutnya tepat pada **jeda hening antar-kalimat** di `words.json` (minimal 0,25–0,4 detik jeda VO).
+  - Jangan memotong di tengah kata, di tengah `XFADE`, atau di tengah `KICKS` benturan.
+  - Gunakan 1 proyek bersama (`world.ts`, `cast.ts`, `story.ts` tetap memakai frame global); `render.mjs --episodes` merender tiap Part langsung dari rentang frame globalnya dengan 1x bundling.

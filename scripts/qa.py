@@ -1,13 +1,15 @@
 # QA per frame untuk video jadi: frame hitam / putih, frame beku (>= 12 frame identik), "pop" (lompatan 1 frame di
 # tengah shot), loudness audio, dan lembar kontak per shot.
-# Pakai: python -I scripts/qa.py out/final.mp4 out/qa [shots.json]
+# Pakai: python -I scripts/qa.py out/final.mp4 out/qa [shots.json] [offset_frame]
 #   shots.json (opsional): {"cuts": [frame...], "xfade": {"frame": lebar}, "flash": [frame...], "shots": [frame awal...]}
+#   offset_frame (opsional): frame awal episode jika mengecek output --episodes menggunakan shots.json global.
 #   Tanpa shots.json: potongan besar (beda rata-rata > 0.22) dianggap cut, yang sedang (0.09-0.22) dilaporkan sebagai pop.
 import json, os, subprocess, sys
 import numpy as np
 
 video, outdir = sys.argv[1], sys.argv[2]
 cfg = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+offset = int(sys.argv[4]) if len(sys.argv) > 4 else int(cfg.get("offset", 0))
 os.makedirs(outdir, exist_ok=True)
 probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip().split(",")
 vw, vh = int(probe[0]), int(probe[1])
@@ -17,10 +19,12 @@ fr = np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.float32) / 255.0
 n = len(fr)
 mean = fr.mean((1, 2))
 diff = np.r_[0, np.abs(np.diff(fr, axis=0)).mean((1, 2))]
-cuts = set(cfg.get("cuts", [])) | {f for f in range(n) if diff[f] > 0.22}
-xf = {int(k): v for k, v in cfg.get("xfade", {}).items()}
+cuts = {c - offset for c in cfg.get("cuts", []) if 0 <= c - offset < n} | {f for f in range(n) if diff[f] > 0.22}
+xf = {int(k) - offset: v for k, v in cfg.get("xfade", {}).items() if 0 <= int(k) - offset < n}
 flash = set()
-for a in cfg.get("flash", []): flash |= set(range(a, a + 5))
+for a in cfg.get("flash", []):
+    if -5 < a - offset < n:
+        flash |= set(range(max(0, a - offset), min(n, a - offset + 5)))
 near_cut = lambda f: any(abs(f - c) <= 2 for c in cuts) or any(c - x // 2 - 1 <= f <= c + x // 2 + 1 for c, x in xf.items())
 issues = []
 for f in range(n):
@@ -34,7 +38,8 @@ for f in range(1, n):
 lo = subprocess.run(["ffmpeg", "-hide_banner", "-i", video, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
 summ = lo[lo.rfind("Summary:"):] if "Summary:" in lo else "tanpa audio"
 json.dump({"frames": n, "issues": issues, "loudness": summ}, open(os.path.join(outdir, "qa.json"), "w"), indent=1)
-starts = sorted(set(cfg.get("shots", [])) or {0} | {c for c in cuts if diff[c] > 0.22}) + [n]
+shot_starts = [s - offset for s in cfg.get("shots", []) if 0 <= s - offset < n]
+starts = sorted(set(shot_starts) or {0} | {c for c in cuts if diff[c] > 0.22}) + [n]
 starts = [s for i, s in enumerate(starts) if i == 0 or s - starts[i - 1] > 15]
 for i in range(len(starts) - 1):
     a, b = starts[i], starts[i + 1]

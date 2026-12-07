@@ -1,12 +1,5 @@
 # Remotion Video Studio (`remotion-video`)
 
-Workspace **Remotion Studio** dengan 3 skill terpisah:
-1. **`3d-stickman`** — video cerita kartun 3D (*2D stickman berkepala kacang di dunia 3D berwarna*) dengan Three.js + Python audio/STT.
-2. **`remotion-motion-graphics`** — video motion graphics 2D/UI (logo animasi, promo app/produk, kinetic typography, Reel/Short/TikTok, caption footage).
-3. **`documentary`** — studio video dokumenter YouTube 16:9 (2–20 menit) bergaya meja arsip kontinu, peta sejarah, dan kamera meluncur halus.
-
----
-
 ## 1. Prasyarat & Instalasi
 
 Pastikan tool berikut sudah terpasang di mesin Anda:
@@ -30,6 +23,7 @@ pip install numpy scipy faster-whisper
 skills/
 ├── 3d-stickman/                 # video cerita kartun 3D stickman
 ├── documentary/                 # studio dokumenter YouTube 16:9 (dossier + peta sejarah)
+├── horor-storytelling/          # motion graphics horor atmosferik (cerita mistis & fakta kasus)
 ├── remotion-motion-graphics/    # skill desain & alur kerja motion graphics (sudah dikustomisasi)
 └── remotion-best-practices/     # referensi teknis resmi Remotion v4.0.548
 ```
@@ -64,7 +58,7 @@ remotion-video/
 ---
 
 ## 4. Cara Pakai (Langsung via Prompt)
-Panggil Skill **wajib dipanggil secara eksplisit** di awal prompt. misalkan `/remotion-motion-graphics`, `/3d-stickman`, atau `/documentary` kemudian `Enter`.
+Skill **wajib dipanggil secara eksplisit** di awal prompt. misalkan `/remotion-motion-graphics`, `/horor-storytelling`, `/3d-stickman`, atau `/documentary` kemudian `Enter`.
 
 **Alur kerja ringkas:**
 - **`/remotion-motion-graphics` & `/3d-stickman`:** Memilih `rasio` (`9:16` atau `16:9`) → memilih `durasi` → cek konsep/aset (atau diberi **10 pilihan judul**) → menyusun `SCRIPT.md`, lalu menunggu persetujuan naskah & upload file Voice-Over sebelum merender ke `outputs/<slug>/video.mp4`.

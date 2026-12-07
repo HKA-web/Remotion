@@ -37,6 +37,20 @@ import {
   FILM_H as LARAVEL_RUST_H,
   FILM_FPS as LARAVEL_RUST_FPS,
 } from "./videos/laravel-rust/Film";
+import {
+  CerminAntikFilm,
+  FILM_FRAMES as CERMIN_FRAMES,
+  FILM_W as CERMIN_W,
+  FILM_H as CERMIN_H,
+  FILM_FPS as CERMIN_FPS,
+} from "./videos/cermin-antik-kota-tua/Film";
+import {
+  PesugihanJuraganDarmoFilm,
+  FILM_FRAMES as PESUGIHAN_FRAMES,
+  FILM_W as PESUGIHAN_W,
+  FILM_H as PESUGIHAN_H,
+  FILM_FPS as PESUGIHAN_FPS,
+} from "./videos/pesugihan-juragan-darmo/Film";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -87,6 +101,22 @@ export const RemotionRoot: React.FC = () => (
       fps={LARAVEL_RUST_FPS}
       width={LARAVEL_RUST_W}
       height={LARAVEL_RUST_H}
+    />
+    <Composition
+      id="CerminAntikKotaTua"
+      component={CerminAntikFilm}
+      durationInFrames={CERMIN_FRAMES}
+      fps={CERMIN_FPS}
+      width={CERMIN_W}
+      height={CERMIN_H}
+    />
+    <Composition
+      id="PesugihanJuraganDarmo"
+      component={PesugihanJuraganDarmoFilm}
+      durationInFrames={PESUGIHAN_FRAMES}
+      fps={PESUGIHAN_FPS}
+      width={PESUGIHAN_W}
+      height={PESUGIHAN_H}
     />
   </>
 );

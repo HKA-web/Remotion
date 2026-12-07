@@ -37,9 +37,10 @@ kerumunan, anak dengan perahu mainan, pengadilan, museum). Film baru = salin, la
   `references/kamera-cerita.md`), minta persetujuan, lalu minta user merekam VO (skill ini tidak membuat suara).
 - Lingkungan: Node ≥ 22, Python 3 + numpy/scipy + faster-whisper, ffmpeg, GPU WebGL (render memakai ANGLE).
   Remotion 4.0.539, three 0.186, postprocessing 6.39 (versi di `templates/project/package.json` sudah teruji).
+  **Blender** (opsional, gratis): dipakai untuk **direct render sinematik (EEVEE/Cycles)** jika user memilih **Karakter Custom** (`scripts/blender_render.mjs`).
 
 ## Pertanyaan wajib sebelum mulai membuat video
-Setiap kali user ingin membuat video Remotion baru (jika belum disebutkan lengkap di prompt awal), **WAJIB gunakan tool `ask_question`** (interaksi tombol pilihan, JANGAN menuliskannya sebagai daftar pertanyaan teks panjang) secara berurutan 3 langkah sebelum masuk ke tahap produksi:
+Setiap kali user ingin membuat video cerita 3D stickman baru (jika belum disebutkan lengkap di prompt awal), **WAJIB gunakan tool `ask_question`** (interaksi tombol pilihan, JANGAN menuliskannya sebagai daftar pertanyaan teks panjang) secara berurutan 4 langkah sebelum masuk ke tahap produksi:
 
 1. **Langkah 1 — Pilih Rasio Video (panggil `ask_question` pertama saja dulu, jangan digabung):**
    - `question`: `"Pilih rasio video yang ingin dibuat:"`
@@ -50,19 +51,29 @@ Setiap kali user ingin membuat video Remotion baru (jika belum disebutkan lengka
    - `question`: `"Pilih target durasi cerita:"`
    - `options`:
      - `"(Recommended) Kurang dari 60 detik (< 60 detik)"`
-     - `"Lebih dari 60 detik (> 60 detik)"`
-3. **Langkah 3 — Cek Ide Cerita & Voice-Over (setelah user memilih durasi, panggil `ask_question` ketiga):**
+     - `"Lebih dari 60 detik (> 60 detik — 1 video utuh)"`
+     - `"Seri Short bersambung (cerita panjang dipecah jadi beberapa Part ~60–75 detik)"`
+   - *Catatan:* Jika user memilih **Seri Short bersambung**, susun naskah & produksi dalam satu proyek bersama (maksimal total 10 menit / 18.000 frame per proyek), lalu pecah per Part di `episodes.ts` / `out/episodes.json` dan render dengan mode `--episodes`.
+3. **Langkah 3 — Pilih Gaya Karakter (setelah user memilih durasi, panggil `ask_question` ketiga):**
+   - `question`: `"Pilih gaya karakter untuk video ini:"`
+   - `options`:
+     - `"(Recommended) Karakter 2D"`
+     - `"Karakter Custom"`
+   - *Catatan:*
+     - Jika user memilih **`Karakter 2D`**: gunakan jalur standar Remotion + Three.js dengan desain sederhana bawaan **manusia kacang 2D** (`toon.ts` + `cast.ts` + `render.mjs`).
+     - Jika user memilih **`Karakter Custom`**: user perlu **mengunggah contoh gambar/video referensi karakter**, lalu **adegan dan karakter langsung dirender via Blender EEVEE (`scripts/blender_render.mjs`)** agar hasil pencahayaan PBR, tekstur, *volumetric haze*, *depth of field*, dan *motion blur* optimal sesuai referensi (lalu otomatis di-mux dengan `audio/out/mix.wav` & mendukung `--episodes`). Lihat `references/blender-bridge.md`.
+4. **Langkah 4 — Cek Ide Cerita & Voice-Over (setelah user memilih gaya karakter, panggil `ask_question` keempat):**
    - `question`: `"Apakah Anda sudah memiliki ide cerita/naskah beserta audio voice-over-nya?"`
    - `options`:
      - `"Sudah punya (upload voice-over & kirim naskah/ide)"`
      - `"Belum punya (berikan 10 pilihan judul cerita)"`
-4. **Tindak lanjut setelah Langkah 3:**
-   - **Jika user memilih sudah punya:** balas singkat meminta user untuk langsung **mengunggah (upload)** file voice-over dan melampirkan/menuliskan naskah atau ide ceritanya.
-   - **Jika user memilih belum punya:** **JANGAN pakai `ask_question`** untuk daftar judul. Tulis **10 pilihan judul cerita beserta sinopsis/gambaran singkat** masing-masing (1–2 kalimat per judul tentang alur dan hook-nya, disesuaikan dengan target durasi pilihan user `< 60 detik` atau `> 60 detik`, kategori sejarah unik, sains/fisika sehari-hari, teknologi, atau kisah tokoh nyata) langsung dalam pesan teks bernomor 1–10 agar user bisa membaca detail ceritanya lalu membalas judul yang dipilih.
-5. **Setelah user memilih judul:**
+5. **Tindak lanjut setelah Langkah 4:**
+   - **Jika user memilih sudah punya:** balas singkat meminta user untuk langsung **mengunggah (upload)** file voice-over, melampirkan/menuliskan naskah atau ide ceritanya, serta **mengunggah contoh gambar karakter** (jika di Langkah 3 memilih `Karakter Custom`).
+   - **Jika user memilih belum punya:** **JANGAN pakai `ask_question`** untuk daftar judul. Tulis **10 pilihan judul cerita beserta sinopsis/gambaran singkat** masing-masing (1–2 kalimat per judul tentang alur dan hook-nya, disesuaikan dengan target durasi pilihan user `< 60 detik` atau `> 60 detik`, kategori sejarah unik, sains/fisika sehari-hari, teknologi, atau kisah tokoh nyata) langsung dalam pesan teks bernomor 1–10 agar user bisa membaca detail ceritanya lalu membalas judul yang dipilih (dan ingatkan untuk mengunggah contoh gambar karakter jika memilih `Karakter Custom`).
+6. **Setelah user memilih judul:**
    - Riset fakta nyata + sumbernya, tulis naskah cerita yang **ekspresif dan hidup** (bukan gaya ensiklopedia datar: pakai kalimat percakapan bertenaga, kontras emosi seperti heran/panik/kesal/lucu/lega, jeda dramatis `...` atau `—`, tanda tanya `?`, dan tanda seru `!` seperlunya agar intonasi VO terasa bernyawa), simpan ke `SCRIPT.md` lengkap dengan **arahan ekspresi tokoh/intonasi** di tiap beat, lalu **WAJIB tampilkan juga di chat (dan cantumkan di bagian akhir `SCRIPT.md`) blok "Naskah Siap Voice-Over"** dalam format teks polos yang langsung siap direkam atau di-copy-paste ke TTS:
      - **Bersih tanpa markup/catatan:** tanpa label beat/ekspresi (`[Hook]`, `[Latar]`, `[Ekspresi: ...]`), tanpa catatan visual (`*(diikuti kilat putih)*`), tanpa bullet/bolding, dan tanpa singkatan aneh agar langsung enak dibaca/diucapkan oleh manusia maupun TTS, namun **tetap mempertahankan kalimat ekspresif serta tanda baca intonasi** (`,`, `.`, `...`, `—`, `?`, `!`).
-     - **Sesuai target durasi:** `< 60 detik` sekitar 120–160 kata (~2,8–3,2 kata/detik); `> 60 detik` sekitar 180+ kata sesuai panjang cerita.
+     - **Sesuai target durasi:** `< 60 detik` sekitar 120–160 kata (~2,8–3,2 kata/detik); `> 60 detik` sekitar 180+ kata sesuai panjang cerita; **Seri Short bersambung** dipecah per Part (~160–220 kata / ~60–75 detik per Part) dengan *mini-hook* di awal dan *cliffhanger* di akhir tiap Part (kecuali Part terakhir).
      - Setelah naskah disetujui, minta user mengunggah file audio VO-nya untuk masuk ke tahap produksi.
 
 ## Alur kerja
@@ -100,6 +111,7 @@ Baca `references/kamera-cerita.md`. Isi:
 - Untuk film panjang (> 2 menit) pecah per bab: `bab1.ts`, `bab2.ts`, ... yang masing-masing mengekspor potongan
   `SHOTS`/`CAMS`/`DOF`, lalu `story.ts` menggabungkannya. Satu shot rata-rata 3–6 detik → ~100–150 shot untuk
   10 menit; gunakan ulang set dan sudut kamera, jangan membangun dunia baru per shot.
+- Untuk **Mode Seri Short (`--episodes`)**: tentukan batas frame tiap Part di `episodes.ts` (`EPISODES = [{ id: "part1", start, end }, ...]`) tepat di jeda kalimat dari `words.json` (minimal 0,25 s hening, bukan di tengah kata atau `XFADE`), dan ekspor juga ke `out/episodes.json` untuk skrip render.
 
 ### 5. Dunia (`world.ts` + pembangun set)
 Baca `references/mesin.md`. Pertahankan bagian umum (langit, air, cahaya kamera-relatif, update cast/efek), ganti
@@ -107,12 +119,9 @@ bagian khusus cerita: `harbour.ts` (contoh pembangun set/kota), `ship.ts` (conto
 dianimasikan). Bangun benda dari geometri + tekstur Canvas2D yang dilukis (tanpa aset luar). Rumah, pohon, kota
 siap pakai ada di `build.ts` (`house`, `prop` pohon kartun, `Batch`, `boxGeo`, `quad`, `setSight`).
 
-### 6. Tokoh (`cast.ts` + `toon.ts`)
-Kartu billboard 2D yang dilukis per frame: kepala kacang, badan bean, tungkai garis, tangan titik tinta,
-14 ekspresi, gestur tangan (`up`, `cheer`, `point`, `shrug`, `fist`, `hold`), topi (`brim` + bulu, `crown`,
-`beanie`, `cap`, `tophat`, `bonnet`, `shako`, rambut), gaun, tubuh `adult`/`stout`/`kid`. Ekspresi diganti per
-kata dengan `cue(t, [[detik, ekspresi], ...])`. Tokoh di atas benda yang miring/bergerak memakai `onShip()`-style
-transform + `roll`. Detail di `references/mesin.md`.
+### 6. Tokoh & Render Visual
+- **Mode Karakter 2D (default — Remotion + Three.js):** Kartu billboard 2D yang dilukis per frame di `cast.ts` + `toon.ts`: kepala kacang, badan bean, tungkai garis, tangan titik tinta, 14 ekspresi, gestur tangan (`up`, `cheer`, `point`, `shrug`, `fist`, `hold`), topi, gaun, tubuh `adult`/`stout`/`kid`. Ekspresi diganti per kata dengan `cue(t, [[detik, ekspresi], ...])`. Detail di `references/mesin.md`.
+- **Mode Karakter Custom (Direct Render Blender EEVEE — Optimal):** Bangun karakter, set 3D, pencahayaan PBR, *volumetric haze*, *DOF*, dan *motion blur* langsung di skrip Python Blender `blender/scene.py` mengikuti referensi user, cek tampilan still lewat `node scripts/blender_render.mjs blender/scene.py out/uji.png --still=36`, lalu render animasi final langsung dari Blender lewat `node scripts/blender_render.mjs blender/scene.py out/<Nama>.mp4 30` (atau tambah `--episodes` untuk Mode Seri Short). *(Opsi sekunder: jika hanya ingin menyisipkan aset `.glb` ke scene Three.js, gunakan `scripts/blender_build.mjs` + `glb_bridge.ts`.)* Detail di `references/blender-bridge.md`.
 
 ### 7. Cek tampilan (still) — ulangi sampai rapi
 `node scripts/stills.mjs out/r1/v_ <frame,...> 0.5` → buka `out/r1/v_sheet.jpg`. Ambil 1 frame per shot (lebih
@@ -133,9 +142,13 @@ QA melaporkan frame hitam/putih/beku/pop + loudness dan membuat lembar kontak pe
 kontak: masalah gerak (kamera masuk ke dalam benda, benda menutupi lensa) hanya terlihat di sini.
 
 ### 10. Final 2K
-`node scripts/render.mjs out/<Nama>_2K.mp4 4/3` (render per potongan 1 menit, bisa dilanjutkan, otomatis mux
-dengan `audio/out/mix.wav`). QA lagi pada file final. Perkiraan waktu dengan GTX 1050 Ti: 1080p ≈ 0,3 s/frame,
-2K ≈ 0,5 s/frame → 90 s ≈ 20 menit, 10 menit ≈ 2,5 jam (jalankan di background).
+- **Mode Karakter 2D (Remotion + Three.js):**
+  - Video tunggal: `node scripts/render.mjs out/<Nama>_2K.mp4 4/3` (render per potongan 1 menit, bisa dilanjutkan, otomatis mux dengan `audio/out/mix.wav`).
+  - Mode Seri Short: `node scripts/render.mjs out/<Nama> 4/3 --episodes` (cukup 1x bundle untuk semua Part, otomatis potong + fade halus `mix.wav` atau pakai `mix_<id>.wav`).
+- **Mode Karakter Custom (Direct Render Blender EEVEE):**
+  - Video tunggal: `node scripts/blender_render.mjs blender/scene.py out/<Nama>_Blender.mp4 30` (render PNG sequence dari Blender + encode MP4 + otomatis mux dengan `audio/out/mix.wav`).
+  - Mode Seri Short: `node scripts/blender_render.mjs blender/scene.py out/<Nama> 30 --episodes` (otomatis memotong rentang frame & audio per Part sesuai `out/episodes.json`).
+- Jalankan QA pada file final (`python -I scripts/qa.py out/<Nama>_part1.mp4 out/qa_part1 out/shots.json <startFrame>`). Perkiraan waktu Remotion dengan GTX 1050 Ti: 1080p ≈ 0,3 s/frame, 2K ≈ 0,5 s/frame; Blender EEVEE ≈ 1–2 s/frame (jalankan di background).
 
 ### 11. Serahkan
 Beri link file final, ringkas isi per shot, hasil QA, dan apa yang belum dikerjakan. Perbarui `NOTES.md` dan
@@ -148,3 +161,4 @@ selesai merevisi (tanya dulu sebelum menghapus).
 - `references/tampilan.md` — nilai tampilan (warna, tinta, lensa, tokoh) + daftar cek still.
 - `references/audio.md` — musik, SFX, mix, loudness.
 - `references/jebakan.md` — masalah yang sudah pernah terjadi dan solusinya (baca sebelum debug).
+- `references/blender-bridge.md` — panduan jembatan Blender headless → `.glb` → Three.js/Remotion untuk mode Karakter Custom.
