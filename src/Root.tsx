@@ -58,6 +58,12 @@ import {
   FILM_H as EXP_H,
   FILM_FPS as EXP_FPS,
 } from "./videos/expectation-lyric-code/Film";
+import {
+  FilmShort as Yamaguchi1945Film,
+  FILM_FRAMES as YMG_FRAMES,
+  FILM_W as YMG_W,
+  FILM_H as YMG_H,
+} from "./videos/yamaguchi-1945/Film";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -132,6 +138,14 @@ export const RemotionRoot: React.FC = () => (
       fps={EXP_FPS}
       width={EXP_W}
       height={EXP_H}
+    />
+    <Composition
+      id="Yamaguchi1945"
+      component={Yamaguchi1945Film}
+      durationInFrames={YMG_FRAMES}
+      fps={30}
+      width={YMG_W}
+      height={YMG_H}
     />
   </>
 );
