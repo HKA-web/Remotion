@@ -8,6 +8,7 @@ Baca panduan ini sebelum menyusun komposisi Remotion dan me-render MP4 agar vide
 
 1. **Konsistensi Garis Lantai (`GROUND_Y`) & Proporsi Realistis:**
    - Pada panggung `9:16` (`1340×2380` dengan overscan 24%), tetapkan garis pijakan lantai utama sekitar `y = 1750..1950` (atau `y = 980..1120` untuk `16:9`).
+   - **Khusus Mode `Chibi Peg-Doll 2.5D` (Teater Wayang Boneka):** Pasang `<PuppetTheaterFrame />` di luar `<CameraStage>` (di bawah `<AutoSubtitle />`), aktifkan `puppetMode={true}` pada setiap `<SpriteActor />`, dan posisikan `GROUND_Y` tepat di bibir papan panggung depan (`y ≈ 1870..1920` untuk `9:16`, atau `y ≈ 1030..1070` untuk `16:9`) agar dasar boneka menapak rapi di balik papan panggung dan tangkai kayunya tertutup penuh.
    - Seluruh aktor yang berdiri sejajar wajib memakai `y` dan `height` yang konsisten (misal `height = 560–680` px untuk *medium-wide shot* di 9:16).
    - Aktor yang berdiri lebih depan (lebih dekat ke kamera) memiliki nilai `y` sedikit lebih besar dan `height` ~10–15% lebih tinggi; `SpriteActor` otomatis mengurutkan `zIndex` berdasarkan `y`.
    - Jaga skala terhadap bangunan/pintu di *Layer 0*: tinggi tokoh tidak boleh melebihi kusen pintu atau atap rumah pada diorama.

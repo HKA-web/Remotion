@@ -1,0 +1,5 @@
+name: "blueprint_explainer"
+title: "Blueprint Explainer Videos"
+description: "Produce short vertical blueprint-style explainer videos about how a specific tool, device, or machine works — a continuous cross-section diagram, karaoke subtitles, and a fear-hook script, like the VOYNANN lift video. Topics are limited to how a tool/device works."
+category: "Media and creation"
+include_in_prompt: true

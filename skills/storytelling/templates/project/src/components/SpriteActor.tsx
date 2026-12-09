@@ -47,6 +47,10 @@ export interface SpriteActorProps {
   stickArms?: StickArmsConfig;
   callouts?: CalloutCue[];
   exprCrossfadeFrames?: number;
+  /** Mode Teater Wayang Boneka (untuk Chibi Peg-Doll 2.5D): muncul dari balik papan panggung, gerak dalang, tanpa bayangan lantai */
+  puppetMode?: boolean;
+  /** Tampilkan tangkai kayu wayang di bawah boneka (default mengikuti puppetMode) */
+  puppetRod?: boolean;
 }
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -100,6 +104,8 @@ export const SpriteActor: React.FC<SpriteActorProps> = ({
   stickArms,
   callouts = [],
   exprCrossfadeFrames = 0,
+  puppetMode = false,
+  puppetRod,
 }) => {
   const frame = useCurrentFrame();
   if (frame < enterFrame) return null;
@@ -131,14 +137,16 @@ export const SpriteActor: React.FC<SpriteActorProps> = ({
       ? exprDt / exprCrossfadeFrames
       : 1;
 
-  // Spring pop masuk & keluar panggung
+  // Spring pop masuk & keluar panggung (atau naik-turun dari balik papan panggung pada puppetMode)
   const dtIn = frame - enterFrame;
-  const popIn = interpolate(dtIn, [0, 5, 9, 13], [0, 1.12, 0.97, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const popIn = puppetMode
+    ? 1
+    : interpolate(dtIn, [0, 5, 9, 13], [0, 1.12, 0.97, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
   const popOut =
-    exitFrame !== undefined
+    !puppetMode && exitFrame !== undefined
       ? interpolate(frame, [exitFrame - 10, exitFrame], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -146,15 +154,44 @@ export const SpriteActor: React.FC<SpriteActorProps> = ({
       : 1;
   const pop = popIn * popOut;
 
-  // Walk bobbing hanya aktif saat walkRange / walkRanges eksplisit (bukan saat idle)
+  const puppetRiseIn = puppetMode
+    ? interpolate(dtIn, [0, 9, 15], [230, -10, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
+  const puppetDropOut =
+    puppetMode && exitFrame !== undefined
+      ? interpolate(frame, [exitFrame - 12, exitFrame], [0, 240], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 0;
+  const puppetStageOffset = puppetRiseIn + puppetDropOut;
+
+  // Walk bobbing hanya aktif saat walkRange / walkRanges eksplisit (atau gerak dalang pada puppetMode)
   const manualWalk =
     (walkRange && frame >= walkRange[0] && frame <= walkRange[1]) ||
     walkRanges.some(([a, b]) => frame >= a && frame <= b);
   const isWalking = Boolean(manualWalk);
+  const isTalking = talkRanges.some(([a, b]) => frame >= a && frame <= b);
+  const isPuppetMoving = mot.moving || isWalking;
 
-  const bobY = isWalking ? -Math.abs(Math.sin(frame * 0.36)) * 4 : 0;
-  const walkTilt = 0;
-  const talkScaleY = 1;
+  const bobY = puppetMode
+    ? (isPuppetMoving ? -Math.abs(Math.sin(frame * 0.42)) * 12 : 0) +
+      (isTalking ? -Math.abs(Math.sin(frame * 0.55)) * 4 : 0)
+    : isWalking
+      ? -Math.abs(Math.sin(frame * 0.36)) * 4
+      : 0;
+  const walkTilt = puppetMode
+    ? isPuppetMoving
+      ? Math.sin(frame * 0.42) * 5.5
+      : isTalking
+        ? Math.sin(frame * 0.38) * 1.8
+        : 0
+    : 0;
+  const talkScaleY = puppetMode && isTalking ? 1 + Math.sin(frame * 0.55) * 0.025 : 1;
+  const showRod = puppetRod ?? puppetMode;
 
   const totalLift = Math.max(0, -(bobY + mot.hopOffset));
   const shadowScale = Math.max(0.45, 1 - totalLift / 220);
@@ -185,30 +222,49 @@ export const SpriteActor: React.FC<SpriteActorProps> = ({
         pointerEvents: "none",
       }}
     >
-      {/* Bayangan kontak di lantai (tetap di mot.y meskipun karakter melompat) */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: -8,
-          width: height * 0.44 * shadowScale * pop,
-          height: 24 * shadowScale,
-          transform: "translate(-50%, -50%)",
-          borderRadius: "50%",
-          background: "radial-gradient(ellipse, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0) 72%)",
-        }}
-      />
+      {/* Bayangan kontak di lantai (nonaktif pada puppetMode karena wayang berada di balik papan panggung) */}
+      {!puppetMode && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: -8,
+            width: height * 0.44 * shadowScale * pop,
+            height: 24 * shadowScale,
+            transform: "translate(-50%, -50%)",
+            borderRadius: "50%",
+            background: "radial-gradient(ellipse, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0) 72%)",
+          }}
+        />
+      )}
 
       {/* Tubuh Sprite */}
       <div
         style={{
           position: "absolute",
           left: 0,
-          top: bobY + mot.hopOffset,
+          top: bobY + mot.hopOffset + puppetStageOffset,
           transform: `translate(-50%, -100%) scale(${(mot.flipX ? -1 : 1) * pop * exprSquashX}, ${pop * exprSquashY * talkScaleY}) rotate(${leanDeg + walkTilt}deg)`,
           transformOrigin: "50% 100%",
         }}
       >
+        {/* Tangkai Kayu Wayang (memanjang ke bawah ke balik papan panggung) */}
+        {showRod && (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "92%",
+              width: Math.max(10, Math.round(height * 0.032)),
+              height: 480,
+              transform: "translateX(-50%)",
+              background: "linear-gradient(90deg, #4b2b13 0%, #9b6434 40%, #6d411d 75%, #3d210d 100%)",
+              border: "2px solid #2a1608",
+              borderRadius: 6,
+              boxShadow: "4px 4px 10px rgba(0,0,0,0.35)",
+            }}
+          />
+        )}
         {crossMix < 1 && prevSrc !== activeSrc && (
           <Img
             src={staticFile(prevSrc)}
@@ -285,7 +341,7 @@ export const SpriteActor: React.FC<SpriteActorProps> = ({
           style={{
             position: "absolute",
             left: 0,
-            top: -height + bobY + mot.hopOffset - 22,
+            top: -height + bobY + mot.hopOffset + puppetStageOffset - 22,
             transform: `translate(-50%, -100%) scale(${calloutPop})`,
             transformOrigin: "50% 100%",
             backgroundColor: "rgba(255, 253, 246, 0.96)",

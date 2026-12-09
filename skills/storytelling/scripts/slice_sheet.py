@@ -121,26 +121,69 @@ def slice_sprite_sheet(
     return out_paths
 
 
+def slice_plate_sheet(
+    sheet_path: str,
+    out_dir: str,
+    prefix: str,
+    rows: int,
+    cols: int,
+    trim_ratio: float = 0.015,
+) -> list[str]:
+    """Potong Stage Plate Sheet (grid latar Layer 0 tanpa chroma-key) menjadi file PNG individual."""
+    img = Image.open(sheet_path).convert("RGB")
+    w, h = img.size
+    cell_w = w / max(1, cols)
+    cell_h = h / max(1, rows)
+    os.makedirs(out_dir, exist_ok=True)
+    out_paths: list[str] = []
+    idx = 1
+    for r in range(rows):
+        for c in range(cols):
+            x0 = int(round(c * cell_w))
+            y0 = int(round(r * cell_h))
+            x1 = int(round((c + 1) * cell_w))
+            y1 = int(round((r + 1) * cell_h))
+            tx = max(2, int((x1 - x0) * trim_ratio))
+            ty = max(2, int((y1 - y0) * trim_ratio))
+            crop = img.crop((x0 + tx, y0 + ty, x1 - tx, y1 - ty))
+            out_png = os.path.join(out_dir, f"{prefix}_{idx:02d}.png")
+            crop.save(out_png)
+            out_paths.append(out_png)
+            print(f"OK: {prefix}_{idx:02d}.png ({crop.width}x{crop.height})")
+            idx += 1
+    return out_paths
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("sheet_path", help="Path gambar sprite sheet #00FF00")
-    ap.add_argument("out_dir", help="Folder output PNG RGBA")
-    ap.add_argument("--prefix", required=True, help="Awalan nama file output (mis. raka_walk)")
+    ap.add_argument("sheet_path", help="Path gambar sprite sheet #00FF00 atau stage plate sheet")
+    ap.add_argument("out_dir", help="Folder output PNG")
+    ap.add_argument("--prefix", required=True, help="Awalan nama file output (mis. raka_walk atau stage)")
     ap.add_argument("--rows", type=int, default=2)
     ap.add_argument("--cols", type=int, default=4)
     ap.add_argument("--align-head", action="store_true", help="Kunci pusat kepala & telapak kaki (wajib untuk walk cycle)")
+    ap.add_argument("--plates", action="store_true", help="Mode potong Stage Plate Sheet (tanpa hapus #00FF00)")
     ap.add_argument("--pad", type=int, default=8)
     args = ap.parse_args()
 
-    slice_sprite_sheet(
-        args.sheet_path,
-        args.out_dir,
-        args.prefix,
-        args.rows,
-        args.cols,
-        align_head=args.align_head,
-        pad=args.pad,
-    )
+    if args.plates:
+        slice_plate_sheet(
+            args.sheet_path,
+            args.out_dir,
+            args.prefix,
+            args.rows,
+            args.cols,
+        )
+    else:
+        slice_sprite_sheet(
+            args.sheet_path,
+            args.out_dir,
+            args.prefix,
+            args.rows,
+            args.cols,
+            align_head=args.align_head,
+            pad=args.pad,
+        )
 
 
 if __name__ == "__main__":

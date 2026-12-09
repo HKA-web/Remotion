@@ -50,8 +50,7 @@ Setiap kali user memanggil `/storytelling` tanpa spesifikasi lengkap, **WAJIB pa
    - `question`: `"Pilih gaya visual karakter 2.5D:"`
    - `options`:
      - `"(Recommended) Stylized 2.5D Proporsional (ilustrasi utuh dengan kaki & multi-ekspresi)"`
-     - `"Anime / Webtoon 2.5D (ilustrasi dramatis)"`
-     - `"Chibi Peg-Doll 2.5D (gaya boneka pion lucu dengan lengan garis)"`
+     - `"Chibi Peg-Doll 2.5D (teater wayang boneka: panggung tirai, papan depan & tangkai wayang)"`
 4. **Langkah 4 — Cek Ide Cerita & Voice-Over:**
    - `question`: `"Apakah Anda sudah memiliki ide cerita/naskah beserta audio voice-over-nya?"`
    - `options`:
@@ -69,8 +68,8 @@ Setiap kali user memanggil `/storytelling` tanpa spesifikasi lengkap, **WAJIB pa
 1. **Layer 0 — Panggung Diorama 2.5D Bersih (`ParallaxLayer depth={-0.15}`):** Ilustrasi latar panggung kosong dengan bidang lantai pijakan yang jelas di sepertiga bawah layar (`width: "100%", height: "100%", objectFit: "cover"`).
 2. **Layer 1 — Properti Parallax Midground/Foreground (`ParallaxLayer depth={0.25}`):** Objek terpisah (meja depan, semak, tiang, lampu, pintu) untuk menciptakan efek kedalaman ruang saat kamera bergerak.
 3. **Layer 2 — Atmosfer & Pencahayaan Teater Dinamis (`StageMood.tsx` & `SceneTransition`):** Berinterpolasi halus antar-adegan menggunakan `MoodCue[]` (`cerah_ceria`, `drama_hangat`, `fantasi_ajaib`, `aksi_panik`, `misteri_tegang`, `malam_mencekam`) lengkap dengan *spotlight*, *vignette*, *MistFloor* (kabut lantai), partikel spesifik (*fireflies*, *bokeh*, *gold dust*, *sparks*, *rain*), *film grain*, dan kilat putih. Detail di `references/mood_presets.md`.
-4. **Layer 3 — Aktor Sprite 2.5D Hidup (`SpriteActor.tsx`):** PNG RGBA hasil `scripts/extract_sprites.py`. Mendukung lintasan gerak `keyframes` + lompatan parabolik `hopHeight`, pergantian ekspresi `expressions` dengan *micro squash-and-stretch*, `walkRanges` untuk *walk cycle* eksplisit (tokoh tetap stabil tanpa goyangan *idle* saat diam/berbicara), balon kata/pikiran `callouts`, serta bayangan kontak otomatis.
-5. **Layer 4 — Kamera Panggung Anti-Bocor, Subtitle & Audio (`CameraStage.tsx` + `AutoSubtitle.tsx`):** Kamera *easeInOutCubic* (`pan`, `zoom`, `rotate`, `cut`, *impact shake* — bebas goyangan sinus saat *idle*) dengan *auto-overscan* 24% & *edge-clamp* sehingga **tidak pernah bocor tepi hitam**, dipadukan dengan musik mood + *foley* dari `scripts/audio_mixer.py`.
+4. **Layer 3 — Aktor Sprite 2.5D Hidup (`SpriteActor.tsx`):** PNG RGBA hasil `scripts/extract_sprites.py`. Mendukung lintasan gerak `keyframes` + lompatan parabolik `hopHeight`, pergantian ekspresi `expressions` dengan *micro squash-and-stretch*, `walkRanges` untuk *walk cycle* eksplisit (tokoh tetap stabil tanpa goyangan *idle* saat diam/berbicara), balon kata/pikiran `callouts`, serta bayangan kontak otomatis. **Khusus jika user memilih `Chibi Peg-Doll 2.5D`**, aktifkan `puppetMode={true}` pada setiap `SpriteActor` dan pasang `<PuppetTheaterFrame />` (panggung teater wayang boneka dengan tirai beludru, bingkai kayu, lampu kaki panggung, serta papan panggung depan yang menyembunyikan ujung tangkai wayang).
+5. **Layer 4 — Kamera Panggung Anti-Bocor, Subtitle & Audio (`CameraStage.tsx` + `AutoSubtitle.tsx`):** Kamera *easeInOutCubic* (`pan`, `zoom`, `rotate`, `cut`, *impact shake* — bebas goyangan sinus saat *idle*) dengan *auto-overscan* 24% & *edge-clamp* sehingga **tidak pernah bocor tepi hitam**, dipadukan dengan musik mood + *foley* dari `scripts/audio_mixer.py`. Saat mode `Chibi Peg-Doll 2.5D`, letakkan `<PuppetTheaterFrame />` di atas `<CameraStage>` & `<StageMood>` (dan di bawah `<AutoSubtitle />`) agar tirai dan papan panggung membingkai panggung secara utuh seperti teater wayang boneka.
 
 ---
 
@@ -86,10 +85,13 @@ Setiap kali user memanggil `/storytelling` tanpa spesifikasi lengkap, **WAJIB pa
    ```
 
 ### Tahap 2: Generate Diorama (`Layer 0`) & Sprite Sheet Multi-Gerakan (`Layer 3`)
-1. Ikuti `references/prompt_templates.md`. **Gunakan Sprite Sheet Multi-Gerakan** (1 *Walk Cycle Sheet* 6 fase langkah + 1 *Pose Sheet* 8–12 pose cerita per tokoh utama) agar tidak perlu mengunduh pose satu per satu dan seluruh gerakan karakter kaya variasi.
-2. Uji 1 plate dulu di `image-generator`; jika sukses, generate seluruh *Layer 0 plates* (simpan ke `projects/<slug>/public/plates/`) dan *Layer 3 `#00FF00` sprite sheets* (simpan ke `projects/<slug>/sprites_raw/`). Jika `HTTP 503`, keluarkan **Prompt Pack** lengkap berisi *plates* + *sprite sheets* dan tunggu user.
-3. Potong & ekstrak seluruh *sprite sheet* ke PNG RGBA transparan (gunakan `--align-head` untuk *walk cycle* agar pusat kepala & telapak kaki terkunci seragam):
+1. Ikuti `references/prompt_templates.md`.
+   - **Untuk `Stylized 2.5D Proporsional`:** **Gunakan Sprite Sheet Multi-Gerakan** (1 *Walk Cycle Sheet* 6 fase langkah + 1 *Pose Sheet* 8–12 pose cerita per tokoh utama) agar tidak perlu mengunduh pose satu per satu dan seluruh gerakan karakter kaya variasi.
+   - **Untuk `Chibi Peg-Doll 2.5D` (Teater Wayang Boneka):** Gunakan template *Painted Puppet Theater Backdrop* untuk *Layer 0*, dan cukup **1 *Chibi Peg-Doll Pose & Expression Sheet* (`8–12` pose boneka pion tanpa kaki)** per tokoh utama (tanpa *walk cycle* berkaki, karena boneka bergerak memakai tangkai wayang & goyangan dalang di balik papan panggung).
+2. Uji 1 *Stage Plate Sheet* dulu di `image-generator` (gabungkan semua adegan menjadi 1 lembar grid `2×2` atau `2×3` agar cukup 1× generate, kecuali cerita hanya 1 lokasi); jika sukses, generate *Layer 3 `#00FF00` sprite sheets* (simpan ke `projects/<slug>/sprites_raw/`). Jika `HTTP 503`, keluarkan **Prompt Pack** lengkap berisi **1 Stage Plate Sheet** + *sprite sheets* karakter dan tunggu user.
+3. Potong & ekstrak *Stage Plate Sheet* serta seluruh *sprite sheet* karakter:
    ```powershell
+   python skills\storytelling\scripts\slice_sheet.py "projects\<slug>\sprites_raw\stage_sheet.png" "projects\<slug>\public\plates" --prefix stage --rows 2 --cols 2 --plates
    python skills\storytelling\scripts\slice_sheet.py "projects\<slug>\sprites_raw\hero_walk_sheet.png" "projects\<slug>\public\sprites\walk" --prefix hero_walk --rows 2 --cols 3 --align-head
    python skills\storytelling\scripts\slice_sheet.py "projects\<slug>\sprites_raw\hero_poses_sheet.png" "projects\<slug>\public\sprites\poses" --prefix hero_pose --rows 2 --cols 4
    ```
@@ -100,7 +102,9 @@ Setiap kali user memanggil `/storytelling` tanpa spesifikasi lengkap, **WAJIB pa
 
 ### Tahap 3: Preview Motion & Walk-Cycle (`10 Detik`) Sebelum Produksi Penuh
 1. Salin `skills/storytelling/templates/project/*` ke `projects/<slug>/`.
-2. Buat komposisi uji singkat `SampleTest` (`300 frame`, `10 detik`, `30 fps`) yang menampilkan tokoh berjalan memakai 6-frame *walk cycle* (`exprCrossfadeFrames={2}` + `walkRange`) diikuti beberapa transisi pose utama di atas salah satu *Layer 0 plate*.
+2. Buat komposisi uji singkat `SampleTest` (`300 frame`, `10 detik`, `30 fps`):
+   - **Jika `Stylized 2.5D Proporsional`:** tampilkan tokoh berjalan memakai 6-frame *walk cycle* (`exprCrossfadeFrames={2}` + `walkRange`) diikuti beberapa transisi pose utama di atas salah satu *Layer 0 plate*.
+   - **Jika `Chibi Peg-Doll 2.5D`:** bungkus komposisi dengan `<PuppetTheaterFrame />`, tampilkan tokoh dengan `puppetMode={true}` muncul dari balik papan panggung, bergoyang ala wayang boneka saat berpindah tempat & berbicara (`talkRanges`), serta berganti ekspresi di atas salah satu *Layer 0 backdrop*.
 3. Render preview cepat dan kirim link-nya ke user untuk mengecek kehalusan gerak per frame:
    ```powershell
    $env:FILM_COMP="SampleTest"; node ..\..\skills\storytelling\scripts\render_theater.mjs "..\..\outputs\<slug>\preview_motion.mp4"; Remove-Item Env:\FILM_COMP
